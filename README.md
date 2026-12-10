@@ -3,7 +3,7 @@
 A browser-based educational prototype for learning numbers through hand-gesture interaction. Learners follow spoken prompts and use webcam-based hand tracking to arrange visual number objects.
 
 ## User flow
-1. Open `first.html` in a modern browser.
+1. Open `index.html` in a modern browser (or visit the deployed site homepage).
 2. Select **Start** and choose a level.
 3. Activate the speak control to hear the instruction.
 4. Enable gesture tracking and grant webcam permission.
@@ -18,7 +18,8 @@ A browser-based educational prototype for learning numbers through hand-gesture 
 - TensorFlow.js model assets and SVG digit illustrations
 
 ## Repository structure
-- `first.html` — start screen.
+- `index.html` — project homepage and entry point.
+- `first.html` — legacy start screen (now links to the existing level menu).
 - `india*.html`, `kerala*.html` — level screens.
 - `india*.js` — level-specific interaction scripts.
 - `js/fingerpose.js` — gesture-related JavaScript dependency.
@@ -27,7 +28,7 @@ A browser-based educational prototype for learning numbers through hand-gesture 
 - `style.css` — page styling.
 
 ## Run locally
-Open `first.html` in a browser. If webcam access is blocked when opening a local file, serve the folder through localhost or deploy over HTTPS. Allow camera permission when prompted.
+Open `index.html` in a browser. If webcam access is blocked when opening a local file, serve the folder through localhost or deploy over HTTPS. Allow camera permission when prompted.
 
 ## Notes
 This is an educational prototype. Camera interaction depends on browser permissions, device hardware and third-party library availability. The repository shares substantial content with the separate `Gesture-Game` repository; compare them before consolidating either project.

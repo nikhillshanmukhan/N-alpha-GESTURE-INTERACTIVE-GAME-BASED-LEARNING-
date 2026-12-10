@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c36">
+  <title>The Hand Trick — Gesture Learning Game</title>
+  <style>
+    :root { color-scheme: dark; --ink:#102c36; --mint:#a9df77; --cream:#f7f3e8; --muted:#c6d2d0; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,Arial,sans-serif; color:var(--cream); background:radial-gradient(circle at 75% 10%,#2a5a60 0,transparent 35%),linear-gradient(135deg,#102c36,#173f48 60%,#0d252e); }
+    main { width:min(1080px,92vw); margin:0 auto; padding:clamp(28px,7vw,80px) 0; }
+    .eyebrow { color:var(--mint); text-transform:uppercase; letter-spacing:.18em; font-size:.76rem; font-weight:800; }
+    h1 { max-width:760px; margin:18px 0; font-size:clamp(2.8rem,8vw,5.8rem); line-height:.98; letter-spacing:-.06em; }
+    h1 span { color:var(--mint); }
+    .intro { max-width:620px; color:var(--muted); font-size:clamp(1rem,2vw,1.2rem); line-height:1.7; }
+    .actions { display:flex; flex-wrap:wrap; gap:14px; margin:34px 0 52px; }
+    a.button { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 24px; border-radius:999px; text-decoration:none; font-weight:800; transition:transform .2s,background .2s; }
+    a.button:hover { transform:translateY(-2px); }
+    .primary { background:var(--mint); color:#132b2e; }
+    .secondary { border:1px solid #86aaa6; color:var(--cream); }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    .card { padding:22px; border:1px solid #ffffff24; border-radius:22px; background:#ffffff0b; }
+    .number { color:var(--mint); font-size:.8rem; font-weight:800; letter-spacing:.12em; }
+    h2 { margin:10px 0; font-size:1.15rem; }
+    .card p { margin:0; color:var(--muted); line-height:1.6; font-size:.94rem; }
+    footer { margin-top:46px; color:#9fb6b3; font-size:.82rem; }
+    @media(max-width:700px) { .grid { grid-template-columns:1fr; } .actions a { width:100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Learn by moving · Gesture-powered number games</div>
+    <h1>Make learning<br><span>hands-on.</span></h1>
+    <p class="intro">The Hand Trick is an interactive learning prototype that helps learners practise numbers using hand gestures, visual number tiles and spoken instructions.</p>
+    <div class="actions">
+      <a class="button primary" href="kerala1.html">Start learning&nbsp; →</a>
+      <a class="button secondary" href="kerala2.html">Choose a level</a>
+    </div>
+    <section class="grid" aria-label="How to play">
+      <article class="card"><div class="number">01 / LISTEN</div><h2>Hear the number</h2><p>Use the Speak control to hear the number you need to build.</p></article>
+      <article class="card"><div class="number">02 / GESTURE</div><h2>Move the tiles</h2><p>Allow camera access, then use the supported hand gestures to move number tiles into place.</p></article>
+      <article class="card"><div class="number">03 / LEARN</div><h2>Complete each level</h2><p>Work through the number challenges and continue to the next activity.</p></article>
+    </section>
+    <footer>Camera access works on localhost or a secure HTTPS website. Use a modern browser and allow camera permission when prompted.</footer>
+  </main>
+</body>
+</html>
