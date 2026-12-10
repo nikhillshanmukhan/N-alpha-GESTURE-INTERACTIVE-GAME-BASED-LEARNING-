@@ -38,8 +38,8 @@ const defaultProgress = () => ({
   activities:{safari:0,builder:0,patterns:0}
 });
 const defaultSettings = {speech:true,hints:true};
-let progress = loadJSON(STORAGE_KEY, defaultProgress());
-let settings = loadJSON(SETTINGS_KEY, defaultSettings);
+let progress = loadJSON(STORAGE_KEY, defaultProgress);
+let settings = loadJSON(SETTINGS_KEY, () => ({...defaultSettings}));
 let activeActivity = null;
 let questionIndex = 0;
 let selectedValue = null;
@@ -57,7 +57,19 @@ let lastVideoTime = -1;
 const $ = (id) => document.getElementById(id);
 const openModal = (id) => { const node=$(id); node.classList.add("is-open"); node.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; };
 const closeModal = (id) => { const node=$(id); node.classList.remove("is-open"); node.setAttribute("aria-hidden","true"); if(!document.querySelector(".modal-backdrop.is-open")) document.body.style.overflow=""; };
-function loadJSON(key,fallback){try{const raw=localStorage.getItem(key);return raw?{...fallback(),...JSON.parse(raw)}:fallback();}catch{return fallback();}}
+function loadJSON(key,fallbackFactory){
+  const makeFallback=()=>typeof fallbackFactory==="function"?fallbackFactory():{...fallbackFactory};
+  try{
+    const raw=localStorage.getItem(key);
+    const defaults=makeFallback();
+    if(!raw)return defaults;
+    const saved=JSON.parse(raw);
+    return {...defaults,...saved,...(defaults.activities?{activities:{...defaults.activities,...(saved.activities||{})}}:{})};
+  }catch(error){
+    console.warn("Saved browser data could not be read; using defaults.",error);
+    return makeFallback();
+  }
+}
 function saveProgress(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));}catch(error){console.warn("Progress could not be saved:",error);}}
 function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(error){console.warn("Settings could not be saved:",error);}}
 function todayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
@@ -200,6 +212,11 @@ function finishActivity(){
   openModal("result-modal");
 }
 function showInfo(){openModal("info-modal");}
+function launchGestureMode(){
+  startActivity("safari");
+  if($("camera-panel").hidden)toggleCameraPanel();
+  startCamera();
+}
 function toggleCameraPanel(){
   const panel=$("camera-panel");
   panel.hidden=!panel.hidden;
@@ -208,28 +225,83 @@ function toggleCameraPanel(){
 }
 function cameraMessage(message){$("camera-status").textContent=message;}
 async function startCamera(){
-  if(!navigator.mediaDevices?.getUserMedia){cameraMessage("Camera access is not available in this browser. Use touch or mouse controls instead.");return;}
-  if(!window.isSecureContext){cameraMessage("Camera needs a secure page. Open this game on HTTPS or localhost.");return;}
-  $("start-camera").disabled=true;$("start-camera").textContent="Loading…";
-  cameraMessage("Loading hand tracking. This may take a moment.");
+  if(!navigator.mediaDevices?.getUserMedia){
+    cameraMessage("Camera access is not available in this browser. Use touch or mouse controls instead.");
+    return;
+  }
+  if(!window.isSecureContext){
+    cameraMessage("Camera needs a secure page. Open this game on HTTPS or localhost.");
+    return;
+  }
+
+  $("start-camera").disabled=true;
+  $("start-camera").textContent=cameraStream?"Loading…":"Requesting permission…";
+  cameraMessage("Requesting camera permission…");
+
+  // Ask for the camera first. The preview should work even if the optional
+  // hand-tracking library or its model cannot be downloaded.
+  try{
+    if(!cameraStream){
+      cameraStream=await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},
+        audio:false
+      });
+    }
+    const video=$("camera-video");
+    if(video.srcObject!==cameraStream)video.srcObject=cameraStream;
+    await video.play();
+    $("camera-placeholder").hidden=true;
+    video.style.display="block";
+    $("start-camera").hidden=true;
+    $("stop-camera").hidden=false;
+    cameraMessage("Camera is on. Loading hand tracking…");
+  }catch(error){
+    console.error("Camera permission/setup failed:",error);
+    await stopCamera();
+    const message=error.name==="NotAllowedError"
+      ?"Camera permission was denied. Allow camera access in your browser's site settings, then try again."
+      :error.name==="NotFoundError"
+        ?"No camera was found. Connect a webcam or use touch/mouse controls."
+        :"Could not open the camera. Check browser permissions and make sure the site uses HTTPS.";
+    cameraMessage(message);
+    $("start-camera").disabled=false;
+    $("start-camera").textContent="Try camera again";
+    return;
+  }
+
   try{
     const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
     const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-    const options={baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numHands:1};
-    try{handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,options);}
-    catch{options.baseOptions.delegate="CPU";handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,options);}
-    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
-    $("camera-video").srcObject=cameraStream;
-    await $("camera-video").play();
-    $("camera-placeholder").hidden=true;$("camera-video").style.display="block";
+    const options={
+      baseOptions:{
+        modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        delegate:"GPU"
+      },
+      runningMode:"VIDEO",
+      numHands:1
+    };
+    try{
+      handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,options);
+    }catch{
+      options.baseOptions.delegate="CPU";
+      handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,options);
+    }
     $("hand-cursor").style.display="block";
-    $("start-camera").hidden=true;$("stop-camera").hidden=false;
-    cameraMessage("Camera on. Pinch your thumb and index finger to pick up a tile.");
+    $("start-camera").hidden=true;
+    $("stop-camera").hidden=false;
+    cameraMessage("Camera ready. Pinch your thumb and index finger over a tile, then release over the answer area.");
+    if(cameraFrame)cancelAnimationFrame(cameraFrame);
     detectHand();
   }catch(error){
-    console.error("Camera setup failed:",error);
-    cameraMessage(error.name==="NotAllowedError"?"Camera permission was denied. Allow camera access and try again.":"Could not start gesture play. Check your connection and camera, or use touch/mouse.");
-    await stopCamera();$("start-camera").disabled=false;$("start-camera").textContent="Try camera again";
+    console.error("Hand tracking model failed to load:",error);
+    if(handLandmarker){try{handLandmarker.close();}catch{}}
+    handLandmarker=null;
+    $("hand-cursor").style.display="none";
+    $("start-camera").hidden=false;
+    $("start-camera").disabled=false;
+    $("start-camera").textContent="Retry hand tracking";
+    $("stop-camera").hidden=false;
+    cameraMessage("Your camera is working, but hand tracking could not load. Check your internet connection or CDN access and retry. Touch and mouse controls still work.");
   }
 }
 function detectHand(){
@@ -284,6 +356,7 @@ function goHome(){
 function bindEvents(){
   document.querySelectorAll("[data-start]").forEach(button=>button.addEventListener("click",()=>startActivity(button.dataset.start)));
   $("continue-button").addEventListener("click",()=>startActivity("safari"));
+  $("gesture-home-button").addEventListener("click",launchGestureMode);
   $("close-game").addEventListener("click",()=>{stopCamera();closeModal("game-modal");});
   $("check-answer").addEventListener("click",submitAnswer);
   $("drop-zone").addEventListener("click",submitAnswer);
