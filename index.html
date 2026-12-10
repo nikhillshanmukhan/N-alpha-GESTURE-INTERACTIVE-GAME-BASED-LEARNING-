@@ -1,48 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102c36">
-  <title>The Hand Trick — Gesture Learning Game</title>
-  <style>
-    :root { color-scheme: dark; --ink:#102c36; --mint:#a9df77; --cream:#f7f3e8; --muted:#c6d2d0; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; font-family:Inter,Arial,sans-serif; color:var(--cream); background:radial-gradient(circle at 75% 10%,#2a5a60 0,transparent 35%),linear-gradient(135deg,#102c36,#173f48 60%,#0d252e); }
-    main { width:min(1080px,92vw); margin:0 auto; padding:clamp(28px,7vw,80px) 0; }
-    .eyebrow { color:var(--mint); text-transform:uppercase; letter-spacing:.18em; font-size:.76rem; font-weight:800; }
-    h1 { max-width:760px; margin:18px 0; font-size:clamp(2.8rem,8vw,5.8rem); line-height:.98; letter-spacing:-.06em; }
-    h1 span { color:var(--mint); }
-    .intro { max-width:620px; color:var(--muted); font-size:clamp(1rem,2vw,1.2rem); line-height:1.7; }
-    .actions { display:flex; flex-wrap:wrap; gap:14px; margin:34px 0 52px; }
-    a.button { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 24px; border-radius:999px; text-decoration:none; font-weight:800; transition:transform .2s,background .2s; }
-    a.button:hover { transform:translateY(-2px); }
-    .primary { background:var(--mint); color:#132b2e; }
-    .secondary { border:1px solid #86aaa6; color:var(--cream); }
-    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-    .card { padding:22px; border:1px solid #ffffff24; border-radius:22px; background:#ffffff0b; }
-    .number { color:var(--mint); font-size:.8rem; font-weight:800; letter-spacing:.12em; }
-    h2 { margin:10px 0; font-size:1.15rem; }
-    .card p { margin:0; color:var(--muted); line-height:1.6; font-size:.94rem; }
-    footer { margin-top:46px; color:#9fb6b3; font-size:.82rem; }
-    @media(max-width:700px) { .grid { grid-template-columns:1fr; } .actions a { width:100%; } }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7f1">
+<meta name="description" content="N-Alpha is a playful number-learning game with touch, mouse and optional hand-gesture controls.">
+<title>N-Alpha — Learn by Moving</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script>
 </head>
 <body>
-  <main>
-    <div class="eyebrow">Learn by moving · Gesture-powered number games</div>
-    <h1>Make learning<br><span>hands-on.</span></h1>
-    <p class="intro">The Hand Trick is an interactive learning prototype that helps learners practise numbers using hand gestures, visual number tiles and spoken instructions.</p>
-    <div class="actions">
-      <a class="button primary" href="kerala1.html">Start learning&nbsp; →</a>
-      <a class="button secondary" href="kerala2.html">Choose a level</a>
-    </div>
-    <section class="grid" aria-label="How to play">
-      <article class="card"><div class="number">01 / LISTEN</div><h2>Hear the number</h2><p>Use the Speak control to hear the number you need to build.</p></article>
-      <article class="card"><div class="number">02 / GESTURE</div><h2>Move the tiles</h2><p>Allow camera access, then use the supported hand gestures to move number tiles into place.</p></article>
-      <article class="card"><div class="number">03 / LEARN</div><h2>Complete each level</h2><p>Work through the number challenges and continue to the next activity.</p></article>
-    </section>
-    <footer>Camera access works on localhost or a secure HTTPS website. Use a modern browser and allow camera permission when prompted.</footer>
-  </main>
-</body>
-</html>
+<div class="app-shell">
+<header class="topbar">
+<a class="brand" href="#" aria-label="N-Alpha home"><span class="brand-mark">N<span>.</span></span><span class="brand-copy"><strong>N-Alpha</strong><small>LEARN BY MOVING</small></span></a>
+<nav class="top-nav" aria-label="Main navigation"><a class="nav-link active" href="#home" data-nav="home">Home</a><a class="nav-link" href="#levels" data-nav="levels">Activities</a><a class="nav-link" href="#progress" data-nav="progress">My progress</a></nav>
+<div class="top-actions"><div class="streak-pill"><span>✦</span><b id="header-streak">0</b><small>day streak</small></div><button class="icon-button" id="settings-button" aria-label="Open settings">⚙</button><div class="avatar" aria-label="Learner profile">A</div></div>
+</header>
+<main id="home" class="main-content">
+<section class="welcome-grid">
+<div class="welcome-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LITTLE LEARNING ADVENTURE</div><h1>Big learning.<br><em>Little moves.</em></h1>
+<p class="welcome-text">Explore numbers, solve playful challenges and use your hands to bring learning to life.</p>
+<div class="welcome-actions"><button class="button button-primary" id="continue-button">Continue learning <span>→</span></button><button class="button button-quiet" id="how-button"><span class="play-icon">▶</span> How to play</button><button class="button button-soft gesture-home-button" id="gesture-home-button">◎ Try camera play</button></div>
+<div class="welcome-note"><span class="sparkle">✦</span> Made for curious minds and active hands.</div></div>
+<div class="hero-art" aria-label="Colourful number blocks"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun"></div><div class="number-block block-three">3</div><div class="number-block block-one">1</div><div class="number-block block-five">5</div><div class="number-block block-two">2</div><div class="art-spark spark-a">✳</div><div class="art-spark spark-b">✦</div><div class="art-caption">COUNT · PLAY · GROW</div></div>
+</section>
+<section class="stats-row" aria-label="Learning statistics">
+<article class="stat-card stat-mint"><span class="stat-icon">✦</span><div><strong id="stat-stars">0</strong><small>Stars earned</small></div><span class="stat-trail">✧ ✧ ✧</span></article>
+<article class="stat-card stat-peach"><span class="stat-icon">✓</span><div><strong id="stat-completed">0</strong><small>Challenges done</small></div><span class="stat-trail">↗</span></article>
+<article class="stat-card stat-lilac"><span class="stat-icon">◎</span><div><strong id="stat-accuracy">—</strong><small>Accuracy</small></div><span class="stat-trail">◌</span></article>
+</section>
+<section id="levels" class="activities-section"><div class="section-heading"><div><div class="eyebrow">PICK YOUR ADVENTURE</div><h2>What shall we play today?</h2></div><span class="section-aside">3 learning paths <span>✦</span></span></div>
+<div class="activity-grid">
+<article class="activity-card card-mint"><div class="activity-top"><span class="activity-tag">START HERE</span><span class="activity-emoji">🔎</span></div><div class="activity-illustration illustration-count"><span>1</span><span>2</span><span>3</span></div><h3>Number Safari</h3><p>Meet numbers from 1 to 5. Find the right number and build your confidence.</p><div class="activity-footer"><span class="activity-meta">5 rounds · Beginner</span><button class="round-button" data-start="safari" aria-label="Play Number Safari">→</button></div></article>
+<article class="activity-card card-peach"><div class="activity-top"><span class="activity-tag">LEVEL UP</span><span class="activity-emoji">🧩</span></div><div class="activity-illustration illustration-build"><span>4</span><b>+</b><span>1</span><b>=</b><span>5</span></div><h3>Number Builder</h3><p>Discover what comes next, practise counting and complete number puzzles.</p><div class="activity-footer"><span class="activity-meta">5 rounds · Growing</span><button class="round-button" data-start="builder" aria-label="Play Number Builder">→</button></div></article>
+<article class="activity-card card-lilac"><div class="activity-top"><span class="activity-tag">BRAIN BOOST</span><span class="activity-emoji">🌈</span></div><div class="activity-illustration illustration-pattern"><span>1</span><span>2</span><span>?</span><span>4</span></div><h3>Pattern Party</h3><p>Spot the missing number and finish fun little number sequences.</p><div class="activity-footer"><span class="activity-meta">5 rounds · Explorer</span><button class="round-button" data-start="patterns" aria-label="Play Pattern Party">→</button></div></article>
+</div></section>
+<section id="progress" class="bottom-grid">
+<article class="progress-card"><div class="section-heading compact"><div><div class="eyebrow">YOUR JOURNEY</div><h2>Learning progress</h2></div><span class="progress-badge">Keep going!</span></div>
+<div class="progress-item"><div class="progress-label"><span>Number Safari</span><b id="progress-safari-label">0 / 5</b></div><div class="progress-track"><span id="progress-safari" style="width:0%"></span></div></div>
+<div class="progress-item"><div class="progress-label"><span>Number Builder</span><b id="progress-builder-label">0 / 5</b></div><div class="progress-track peach-track"><span id="progress-builder" style="width:0%"></span></div></div>
+<div class="progress-item"><div class="progress-label"><span>Pattern Party</span><b id="progress-patterns-label">0 / 5</b></div><div class="progress-track lilac-track"><span id="progress-patterns" style="width:0%"></span></div></div></article>
+<article class="tip-card"><div class="tip-icon">💡</div><div class="eyebrow">A LITTLE TIP</div><h3>Learning is better when you move.</h3><p>Try using your index finger to point, pinch and move the number tiles. You can also play with a mouse or touchscreen.</p><button id="gesture-help-button" class="text-button">Explore gesture play <span>→</span></button></article>
+</section>
+<footer class="footer"><span>© N-Alpha Learning Lab</span><span>Curiosity looks good on you. <b>✦</b></span></footer>
+</main></div>
+
+<div class="modal-backdrop" id="game-modal" aria-hidden="true"><section class="game-modal" role="dialog" aria-modal="true" aria-labelledby="game-title">
+<header class="game-header"><button class="icon-button close-button" id="close-game" aria-label="Close activity">←</button><div class="game-heading"><span class="eyebrow" id="game-eyebrow">NUMBER SAFARI</span><h2 id="game-title">Find the number</h2></div><div class="round-counter"><b id="round-number">1</b><span>/ 5</span></div></header>
+<div class="game-progress"><span id="game-progress-fill"></span></div><div class="game-content">
+<div class="game-instruction"><span class="instruction-spark">✦</span><div><small>YOUR CHALLENGE</small><h3 id="question-text">Find number 3</h3><p id="question-hint">Choose the matching number tile.</p></div><button class="speak-button" id="speak-button" aria-label="Read challenge aloud">🔊</button></div>
+<div class="play-area"><div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Answer area. Select a tile, then place it here."><span class="drop-zone-icon">↓</span><strong id="drop-label">Place your answer here</strong><small id="selected-label">Pick a number tile below</small></div><div class="tile-tray" id="tile-tray" aria-label="Number choices"></div></div>
+<div class="game-feedback" id="game-feedback" role="status" aria-live="polite">Choose a tile, then place it in the answer area.</div>
+<div class="game-controls"><button class="button button-soft" id="camera-button">◎ Play with hand gestures</button><button class="button button-primary" id="check-answer" disabled>Check answer <span>→</span></button></div>
+<div class="camera-panel" id="camera-panel" hidden><div class="camera-preview"><video id="camera-video" autoplay muted playsinline></video><div class="camera-placeholder" id="camera-placeholder"><span>◎</span><b>Gesture camera is off</b><small>Start camera to use pinch-and-release controls.</small></div><div class="hand-cursor" id="hand-cursor"></div></div><div class="camera-info"><div><b id="camera-status">Camera is ready when you are.</b><small>Pinch your thumb and index finger to pick up a tile. Release over the answer area.</small></div><button class="button button-small" id="start-camera">Start camera</button><button class="text-button" id="stop-camera" hidden>Stop</button></div></div>
+</div><div class="game-footer"><span>✦ Take your time. You can do it!</span><button class="text-button" id="skip-question">Skip this round</button></div></section></div>
+
+<div class="modal-backdrop" id="result-modal" aria-hidden="true"><section class="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title"><div class="result-confetti">✦　✧　✦</div><div class="result-medal">🏆</div><div class="eyebrow">ADVENTURE COMPLETE</div><h2 id="result-title">You did it!</h2><p id="result-copy">You finished this activity. Every try helps you grow.</p><div class="result-stats"><div><b id="result-score">0</b><small>Stars earned</small></div><div><b id="result-correct">0/5</b><small>Correct answers</small></div></div><div class="result-actions"><button class="button button-primary" id="play-again">Play again <span>↻</span></button><button class="button button-soft" id="back-home">Back to home</button></div></section></div>
+
+<div class="modal-backdrop" id="info-modal" aria-hidden="true"><section class="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title"><button class="icon-button info-close" id="close-info" aria-label="Close">×</button><div class="eyebrow">LET'S PLAY</div><h2 id="info-title">How to play N-Alpha</h2><div class="how-steps"><div><span>1</span><p><b>Choose an activity</b><small>Start with Number Safari or try a new challenge.</small></p></div><div><span>2</span><p><b>Pick a number tile</b><small>Tap, click or drag a tile into the answer area.</small></p></div><div><span>3</span><p><b>Try gesture play</b><small>Turn on the camera, pinch to pick up a tile and release it over the answer area.</small></p></div><div><span>4</span><p><b>Collect your stars</b><small>Complete rounds to earn stars and save your progress on this device.</small></p></div></div><button class="button button-primary full-button" id="got-it">Got it!</button></section></div>
+
+<div class="modal-backdrop" id="settings-modal" aria-hidden="true"><section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"><button class="icon-button info-close" id="close-settings" aria-label="Close">×</button><div class="eyebrow">MAKE IT YOURS</div><h2 id="settings-title">Learning settings</h2><label class="setting-row"><span><b>Spoken instructions</b><small>Read each challenge aloud.</small></span><input id="speech-toggle" type="checkbox" checked></label><label class="setting-row"><span><b>Show helpful hints</b><small>Display a little clue during each round.</small></span><input id="hints-toggle" type="checkbox" checked></label><button class="button button-primary full-button" id="save-settings">Save settings</button></section></div>
+</body></html>
