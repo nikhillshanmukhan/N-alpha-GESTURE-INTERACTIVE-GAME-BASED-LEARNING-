@@ -5,3 +5,12 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .gesture-home-button{background:#e4f1e1;color:#4f7b59;border:1px solid #d4e7d1}.gesture-home-button:hover{background:#d7ebd5}
+
+/* Gesture tracking: clear, stable cursor and compact precision selector. */
+.hand-cursor{width:28px;height:28px;border:3px solid #fff;box-shadow:0 0 0 4px #80cb9144,0 2px 8px #13251f55;will-change:left,top}
+.hand-cursor.pinching{background:#f3ca72;box-shadow:0 0 0 6px #f3ca7244,0 2px 8px #13251f55}
+.camera-info{flex-wrap:wrap}
+.camera-info>div{min-width:180px}
+.camera-mode-control{display:flex;align-items:center;gap:6px;color:#829188;font-size:10px;font-weight:700;white-space:nowrap}
+.camera-mode-control select{height:34px;max-width:112px;padding:0 8px;border:1px solid #e1e9df;border-radius:9px;background:#f8faf6;color:#45624e;font-size:10px;font-weight:700}
+@media(max-width:520px){.camera-info{align-items:flex-start}.camera-info>div{flex-basis:100%}.camera-mode-control{flex:1}}
