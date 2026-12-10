@@ -14,8 +14,15 @@ scene.background = new THREE.Color( 0xF0F8FF);
 var camera = new THREE.PerspectiveCamera(75,window.innerWidth / window.innerHeight,0.1,1000);
 var vector = new THREE.Vector3();
 var renderer = new THREE.WebGLRenderer();
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.domElement.className = "three-scene";
 document.body.appendChild(renderer.domElement);
+window.addEventListener("resize", function () {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
 var objects = [];
 var objectss = [];
 var rbr='';
@@ -162,19 +169,46 @@ const modelParams = {
 
 handTrack.load(modelParams).then(lmodel => {
   model = lmodel;
- // updateNote.innerText = "Loaded Model!";
-  //trackButton.disabled = false;
+  startVideo();
+}).catch(error => {
+  console.error("Hand tracking model failed to load:", error);
+  const status = document.getElementById("camera-status");
+  if (status) status.textContent = "Could not load the hand-tracking model. Check your internet connection and retry.";
+  const button = document.getElementById("trackbutton");
+  if (button) {
+    button.disabled = false;
+    button.textContent = "Retry camera & gestures";
+  }
+  window.__gestureGameStarted = false;
 });
   // Method to start a video
   function startVideo() {
     handTrack.startVideo(video).then(function(status) {
       if (status) {
-      //  updateNote.innerText = "Video started. Now tracking";
         isVideo = true;
+        const statusNode = document.getElementById("camera-status");
+        if (statusNode) statusNode.textContent = "Camera active. Show your hand and use gestures to move the numbers.";
         runDetection();
       } else {
-      //  updateNote.innerText = "Please enable video";
+        const statusNode = document.getElementById("camera-status");
+        if (statusNode) statusNode.textContent = "Camera could not start. Check browser permissions and retry.";
+        const button = document.getElementById("trackbutton");
+        if (button) {
+          button.disabled = false;
+          button.textContent = "Retry camera & gestures";
+        }
+        window.__gestureGameStarted = false;
       }
+    }).catch(function(error) {
+      console.error("Unable to start hand tracking video:", error);
+      const statusNode = document.getElementById("camera-status");
+      if (statusNode) statusNode.textContent = "Camera access failed: " + error.message;
+      const button = document.getElementById("trackbutton");
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Retry camera & gestures";
+      }
+      window.__gestureGameStarted = false;
     });
   }
   
@@ -190,7 +224,7 @@ handTrack.load(modelParams).then(lmodel => {
      // updateNote.innerText = "Video stopped";
     }
   }
-  // Start the camera only after the HandTrack model is ready.
+  // Camera starts after the HandTrack model has loaded.
 
   //Method to detect movement
   function runDetection() {
@@ -1380,22 +1414,30 @@ if(flag==0 && (xtra!=xxtra))
     
     var xtra=0;
     var xxtra;
+window.addEventListener("unhandledrejection", function(event) {
+  console.error("Gesture game startup error:", event.reason);
+  const status = document.getElementById("camera-status");
+  if (status) status.textContent = "Startup failed: " + (event.reason && event.reason.message ? event.reason.message : "Check camera permissions and internet access.");
+  const button = document.getElementById("trackbutton");
+  if (button) {
+    button.disabled = false;
+    button.textContent = "Retry camera & gestures";
+  }
+  window.__gestureGameStarted = false;
+});
+
     function runbabyrun() {
   if (flagrbr !== 0 || window.__gestureGameStarted) return;
   window.__gestureGameStarted = true;
   const button = document.getElementById("trackbutton");
   const status = document.getElementById("camera-status");
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Starting camera…";
-  }
+  if (button) { button.disabled = true; button.textContent = "Starting camera…"; }
   if (status) status.textContent = "Loading gesture models and requesting camera access…";
   selectionbox();
   flagb = 0;
   xtra = xtra + 1;
   handtrack(xtra);
 }
-    }
 
 
     //alert("hiii");
