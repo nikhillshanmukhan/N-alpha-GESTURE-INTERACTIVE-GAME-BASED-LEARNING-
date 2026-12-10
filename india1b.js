@@ -191,10 +191,11 @@ handTrack.load(modelParams).then(lmodel => {
      // updateNote.innerText = "Video stopped";
     }
   }
-  toggleVideo();
+  // Start the camera only after the HandTrack model is ready.
 
   //Method to detect movement
   function runDetection() {
+    if (!model || !isVideo) return;
     model.detect(video).then(predictions => {
       model.renderPredictions(predictions, canvas, context, video);
       if (isVideo) {
@@ -448,12 +449,17 @@ function selectionbox()
 
 
 
-function runbabyrun(){
-
-  if(flagrbr==0){
-    
-    selectionbox();
-    handtrack();
-    
+function runbabyrun() {
+  if (flagrbr !== 0 || window.__gestureGameStarted) return;
+  window.__gestureGameStarted = true;
+  const button = document.getElementById("trackbutton");
+  const status = document.getElementById("camera-status");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Starting camera…";
   }
+  if (status) status.textContent = "Loading gesture models and requesting camera access…";
+  selectionbox();
+  handtrack();
+}
 }
