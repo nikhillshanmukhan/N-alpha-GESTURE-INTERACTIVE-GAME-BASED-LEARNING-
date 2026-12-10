@@ -163,3 +163,7 @@ canvas.three-scene {
   width: 64px !important;
   max-width: 18vw;
 }
+
+#nextpage {
+  visibility: hidden;
+}
