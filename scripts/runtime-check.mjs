@@ -45,6 +45,7 @@ class FakeElement {
   setAttribute(name, value) { this.attributes[name] = value; }
   append(...items) { this.children.push(...items); }
   replaceChildren(...items) { this.children = [...items]; }
+  querySelectorAll(selector) { return selector === "button" ? this.children : []; }
   setPointerCapture() {}
   async play() {}
 }
