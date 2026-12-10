@@ -284,10 +284,22 @@ if((square4.position.x == -2) && (square3.position.x == -5) && (square2.position
   msg1='This level is Successfull';
   textToAudio();
   flag=1;
-  flagrbr=1;
+  flagrbr = 1;
+  const nextPage = document.getElementById("nextpage");
+  if (nextPage) nextPage.style.visibility = "visible";
+  const statusNode = document.getElementById("camera-status");
+  if (statusNode) statusNode.textContent = "Level complete! Select the arrow to continue.";
+  const startButton = document.getElementById("trackbutton");
+  if (startButton) {
+    startButton.disabled = true;
+    startButton.textContent = "Level completed";
+  }
+  const poseVideo = document.getElementById("pose-video");
+  if (poseVideo && poseVideo.srcObject) {
+    poseVideo.srcObject.getTracks().forEach(track => track.stop());
+  }
   isVideo=true;
   toggleVideo();
-  exit(0);
 }
 
 if(flag==0 && (xtra!=xxtra))
