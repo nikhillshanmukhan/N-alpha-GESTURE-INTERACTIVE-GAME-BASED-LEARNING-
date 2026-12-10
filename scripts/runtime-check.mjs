@@ -108,8 +108,19 @@ getElement("camera-panel").hidden = true;
 getElement("camera-placeholder").hidden = false;
 
 const source = fs.readFileSync("app.js", "utf8");
-vm.runInNewContext(source, context, { filename: "app.js" });
+vm.runInNewContext(source + "\nglobalThis.__gestureTest = { mapHandToGamePoint, getPinchRatio };", context, { filename: "app.js" });
 
+const mapped = context.__gestureTest.mapHandToGamePoint({ x: 0.2, y: 0.25 }, { left: 100, top: 50, width: 400, height: 600 });
+assert.equal(mapped.x, 420, "Mirrored hand X should map to the game area");
+assert.equal(mapped.y, 200, "Hand Y should map to the game area");
+const landmarks = Array.from({ length: 10 }, () => ({ x: 0, y: 0 }));
+landmarks[0] = { x: 0, y: 0 };
+landmarks[9] = { x: 0, y: 0.2 };
+landmarks[8] = { x: 0.05, y: 0.05 };
+landmarks[4] = { x: 0.06, y: 0.05 };
+assert.ok(context.__gestureTest.getPinchRatio(landmarks) < 0.30, "Closed pinch should pass the palm-relative threshold");
+landmarks[8] = { x: 0.30, y: 0.05 };
+assert.ok(context.__gestureTest.getPinchRatio(landmarks) > 0.49, "Open fingers should release a pinch");
 assert.equal(getElement("stat-stars").textContent, 0, "App should initialise progress from defaults");
 assert.equal(getElement("stat-completed").textContent, 0, "App should initialise completed count");
 assert.equal(typeof getElement("continue-button").listeners.click?.[0], "function", "Continue button should be wired");
@@ -138,4 +149,4 @@ assert.match(getElement("camera-status").textContent, /camera is working/i, "Cam
 getElement("stop-camera").dispatch("click");
 assert.equal(stoppedTracks.length, 1, "Stop should release the camera stream");
 
-console.log("Runtime checks passed: app boot, game launch, answer selection, star award, home camera permission, preview fallback and camera shutdown.");
+console.log("Runtime checks passed: app boot, game launch, answer selection, star award, camera permission, camera fallback, shutdown, mirrored cursor mapping and palm-relative pinch thresholds.");
