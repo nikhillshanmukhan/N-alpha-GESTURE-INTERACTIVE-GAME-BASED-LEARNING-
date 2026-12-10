@@ -1447,10 +1447,20 @@ window.addEventListener("unhandledrejection", function(event) {
   const status = document.getElementById("camera-status");
   if (button) { button.disabled = true; button.textContent = "Starting camera…"; }
   if (status) status.textContent = "Loading gesture models and requesting camera access…";
-  selectionbox();
-  flagb = 0;
-  xtra = xtra + 1;
-  handtrack(xtra);
+  try {
+    selectionbox();
+    flagb = 0;
+    xtra = xtra + 1;
+    handtrack(xtra);
+  } catch (error) {
+    console.error("Unable to initialize gesture game:", error);
+    if (status) status.textContent = "Could not start the game: " + error.message;
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Retry camera & gestures";
+    }
+    window.__gestureGameStarted = false;
+  }
 }
 
 
