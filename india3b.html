@@ -8,7 +8,7 @@
   <body>
 
     <div>
-      <video id="pose-video" class="layer" playsinline></video>
+      <video id="pose-video" class="layer" autoplay muted playsinline></video>
       <canvas id="pose-canvas" class="layer"></canvas>
       <div id="pose-result" class="layer"></div>
     </div>
@@ -16,20 +16,23 @@
   <!-- Video for handtracker -->
   <div class="tracker">
       
-    <video id="myvideo"></video>
+    <video id="myvideo" autoplay muted playsinline></video>
     <canvas id="canvas" class="border"></canvas> 
   </div>
      <!--   <div id="updatenote"></div> -->
      
  <!--button  id="trackbutton" class="button2"disabled onclick="runbabyrun()">Enable Gesture</button-->
- <body id="trackbutton" onLoad="javascript:runbabyrun()" -->
+ <div class="camera-controls">
+   <button id="trackbutton" type="button" class="button1" onclick="runbabyrun()">Enable camera &amp; gestures</button>
+   <span id="camera-status" role="status">Allow camera access to play using hand gestures.</span>
+ </div>
 
    <!--button id="baby" class="button2"disabled onclick="runbabyrun()">Enable Gesture</button-->
    <div class="container">
    <h1 style="color:rgb(244, 164, 96)">Lvl:3 <br> Score:10/20</h1>
    <h2  style="color:rgb(25, 56, 67)">............................................................</h2>
     <h1  style="color:rgb(244, 164, 96)">EIGHT THOUSAND FIVE HUNDRED AND SIXTY NINE</h1>
-    <button type="buttons" class="button1" id="text-to-speech" onclick="textToAudio()">Speak</button>
+    <button type="button" class="button1" id="text-to-speech" onclick="textToAudio()">Speak</button>
     
    </div>
 
