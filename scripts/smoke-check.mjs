@@ -8,7 +8,7 @@ const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1
 const referencedIds = [...app.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]);
 const missingIds = [...new Set(referencedIds.filter((id) => !ids.has(id)))];
 
-assert.equal(missingIds.length, 0, \`Missing HTML element IDs: \${missingIds.join(", ")}\`);
+assert.equal(missingIds.length, 0, "Missing HTML element IDs: " + missingIds.join(", "));
 assert.equal((html.match(/<body\b/gi) || []).length, 1, "Expected exactly one body element");
 assert.ok(html.includes('id="game-modal"'), "Game dialog is missing");
 assert.ok(html.includes('id="camera-video"'), "Camera preview is missing");
@@ -18,7 +18,7 @@ assert.ok(app.includes("getUserMedia"), "Optional camera interaction is missing"
 assert.ok(app.includes("localStorage"), "Local progress persistence is missing");
 
 for (const asset of ["styles.css", "app.js", "favicon.svg"]) {
-  assert.ok(fs.existsSync(asset), \`Missing application asset: \${asset}\`);
+  assert.ok(fs.existsSync(asset), "Missing application asset: " + asset);
 }
 
 console.log("N-Alpha smoke checks passed: HTML IDs, app assets, 3 activities, 15 questions, camera option and local progress.");
