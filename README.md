@@ -1,11 +1,36 @@
-# Gesture-Game [N-Alpha]
-This is a web based  gesture interactive game for learning numbers.
-To run
-Step1:Click on the first.html
-Step2:Click on start
-Step3:Select the level
-Step4:Click on speak button ,do as per the instruction in the voice.
-Step5:Enable gesture
-Step6:Align numbers using gesture
-Step7:If successfull navigate to bottom and click the arrow to move to next level.
-Step8:After completion of all level final score is displayed.
+# N-Alpha — Gesture Interactive Game-Based Learning
+
+A browser-based educational prototype for learning numbers through hand-gesture interaction. Learners follow spoken prompts and use webcam-based hand tracking to arrange visual number objects.
+
+## User flow
+1. Open `first.html` in a modern browser.
+2. Select **Start** and choose a level.
+3. Activate the speak control to hear the instruction.
+4. Enable gesture tracking and grant webcam permission.
+5. Align the displayed numbers using hand movements.
+6. Continue through the levels and view the final score.
+
+## Technology
+- HTML, CSS and JavaScript
+- Three.js for 3D scene rendering
+- Handtrack.js for hand detection
+- Browser speech synthesis for voice instructions
+- TensorFlow.js model assets and SVG digit illustrations
+
+## Repository structure
+- `first.html` — start screen.
+- `india*.html`, `kerala*.html` — level screens.
+- `india*.js` — level-specific interaction scripts.
+- `js/fingerpose.js` — gesture-related JavaScript dependency.
+- `js/three.js` — Three.js library.
+- `image/` — interface images and illustrations.
+- `style.css` — page styling.
+
+## Run locally
+Open `first.html` in a browser. If webcam access is blocked when opening a local file, serve the folder through localhost or deploy over HTTPS. Allow camera permission when prompted.
+
+## Notes
+This is an educational prototype. Camera interaction depends on browser permissions, device hardware and third-party library availability. The repository shares substantial content with the separate `Gesture-Game` repository; compare them before consolidating either project.
+
+## License
+No license is currently specified. Review third-party library and asset licenses before redistribution.
