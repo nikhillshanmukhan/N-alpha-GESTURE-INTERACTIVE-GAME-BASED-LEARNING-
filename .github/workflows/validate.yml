@@ -16,3 +16,5 @@ jobs:
         run: node --check app.js
       - name: Run app smoke checks
         run: node scripts/smoke-check.mjs
+      - name: Run browser startup and interaction checks
+        run: node scripts/runtime-check.mjs
