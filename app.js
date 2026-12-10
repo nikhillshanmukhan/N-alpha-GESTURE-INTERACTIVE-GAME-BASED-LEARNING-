@@ -215,7 +215,7 @@ function showInfo(){openModal("info-modal");}
 function launchGestureMode(){
   startActivity("safari");
   if($("camera-panel").hidden)toggleCameraPanel();
-  startCamera();
+  return startCamera();
 }
 function toggleCameraPanel(){
   const panel=$("camera-panel");
