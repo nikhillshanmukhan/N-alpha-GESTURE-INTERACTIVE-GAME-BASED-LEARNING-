@@ -37,7 +37,7 @@ const defaultProgress = () => ({
   stars:0, completed:0, correct:0, attempts:0, streak:0, lastPlayed:"",
   activities:{safari:0,builder:0,patterns:0}
 });
-const defaultSettings = {speech:true,hints:true};
+const defaultSettings = {speech:true,hints:true,gestureMode:"precise"};
 let progress = loadJSON(STORAGE_KEY, defaultProgress);
 let settings = loadJSON(SETTINGS_KEY, () => ({...defaultSettings}));
 let activeActivity = null;
@@ -53,6 +53,10 @@ let cameraFrame = 0;
 let pinchActive = false;
 let heldTile = null;
 let lastVideoTime = -1;
+let smoothedCursorX = null;
+let smoothedCursorY = null;
+let pinchStartFrames = 0;
+let pinchReleaseFrames = 0;
 
 const $ = (id) => document.getElementById(id);
 const openModal = (id) => { const node=$(id); node.classList.add("is-open"); node.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; };
@@ -249,6 +253,7 @@ async function startCamera(){
     }
     const video=$("camera-video");
     if(video.srcObject!==cameraStream)video.srcObject=cameraStream;
+    if($("cursor-mode"))$("cursor-mode").value=settings.gestureMode||"precise";
     await video.play();
     $("camera-placeholder").hidden=true;
     video.style.display="block";
@@ -289,7 +294,7 @@ async function startCamera(){
     $("hand-cursor").style.display="block";
     $("start-camera").hidden=true;
     $("stop-camera").hidden=false;
-    cameraMessage("Camera ready. Pinch your thumb and index finger over a tile, then release over the answer area.");
+    cameraMessage("Precision tracking ready. Pinch a tile, move your hand across the game, then release over the answer area.");
     if(cameraFrame)cancelAnimationFrame(cameraFrame);
     detectHand();
   }catch(error){
@@ -304,6 +309,22 @@ async function startCamera(){
     cameraMessage("Your camera is working, but hand tracking could not load. Check your internet connection or CDN access and retry. Touch and mouse controls still work.");
   }
 }
+function mapHandToGamePoint(index, rect){
+  const mirroredX=Math.max(0,Math.min(1,1-index.x));
+  const verticalY=Math.max(0,Math.min(1,index.y));
+  return {
+    x:rect.left+mirroredX*rect.width,
+    y:rect.top+verticalY*rect.height
+  };
+}
+function getPinchRatio(landmarks){
+  const wrist=landmarks[0],middleMcp=landmarks[9],index=landmarks[8],thumb=landmarks[4];
+  if(!wrist||!middleMcp||!index||!thumb)return Infinity;
+  const palmScale=Math.hypot(middleMcp.x-wrist.x,middleMcp.y-wrist.y);
+  if(palmScale<0.0001)return Infinity;
+  const fingertipDistance=Math.hypot(index.x-thumb.x,index.y-thumb.y);
+  return fingertipDistance/palmScale;
+}
 function detectHand(){
   const video=$("camera-video");
   if(!handLandmarker||!cameraStream)return;
@@ -313,25 +334,65 @@ function detectHand(){
       const result=handLandmarker.detectForVideo(video,performance.now());
       const landmarks=result.landmarks?.[0];
       if(landmarks){
-        const index=landmarks[8],thumb=landmarks[4];
-        const x=(1-index.x)*window.innerWidth,y=index.y*window.innerHeight;
-        const cursor=$("hand-cursor");cursor.style.left=x+"px";cursor.style.top=y+"px";
-        const pinching=Math.hypot(index.x-thumb.x,index.y-thumb.y)<.055;
-        cursor.classList.toggle("pinching",pinching);
-        if(pinching&&!pinchActive){
-          const hit=document.elementFromPoint(x,y)?.closest(".number-tile");
-          if(hit&&!hit.disabled){heldTile=hit;heldTile.classList.add("is-held");selectTile(Number(hit.dataset.value),hit);}
+        const gameArea=$("game-modal");
+        const rect=gameArea.getBoundingClientRect();
+        const point=mapHandToGamePoint(landmarks[8],rect);
+        const cursor=$("hand-cursor");
+        const mode=$("cursor-mode")?.value||settings.gestureMode||"precise";
+        const baseSmoothing=mode==="fast"?.48:mode==="balanced"?.32:.20;
+
+        if(smoothedCursorX===null||smoothedCursorY===null){
+          smoothedCursorX=point.x;
+          smoothedCursorY=point.y;
+        }else{
+          const movement=Math.hypot(point.x-smoothedCursorX,point.y-smoothedCursorY);
+          const alpha=Math.min(.68,baseSmoothing+movement/Math.max(rect.width,rect.height)*1.1);
+          smoothedCursorX+=(point.x-smoothedCursorX)*alpha;
+          smoothedCursorY+=(point.y-smoothedCursorY)*alpha;
         }
-        if(!pinching&&pinchActive&&heldTile){
-          const hit=document.elementFromPoint(x,y);
-          if(hit?.closest("#drop-zone"))submitAnswer();
-          heldTile.classList.remove("is-held");heldTile=null;
+        cursor.style.left=smoothedCursorX+"px";
+        cursor.style.top=smoothedCursorY+"px";
+
+        // Palm-relative distance adapts to hand size and camera distance.
+        // Separate close/open thresholds prevent rapid pinch flicker.
+        const pinchRatio=getPinchRatio(landmarks);
+        if(!pinchActive){
+          pinchReleaseFrames=0;
+          pinchStartFrames=pinchRatio<.30?pinchStartFrames+1:0;
+          if(pinchStartFrames>=2){
+            pinchActive=true;
+            pinchStartFrames=0;
+            const hit=document.elementFromPoint(smoothedCursorX,smoothedCursorY);
+            const tile=hit?.closest(".number-tile");
+            if(tile&&!tile.disabled){
+              heldTile=tile;
+              heldTile.classList.add("is-held");
+              selectTile(Number(tile.dataset.value),tile);
+            }
+          }
+        }else{
+          pinchStartFrames=0;
+          pinchReleaseFrames=pinchRatio>.49?pinchReleaseFrames+1:0;
+          if(pinchReleaseFrames>=2){
+            pinchActive=false;
+            pinchReleaseFrames=0;
+            if(heldTile){
+              const hit=document.elementFromPoint(smoothedCursorX,smoothedCursorY);
+              if(hit?.closest("#drop-zone"))submitAnswer();
+              heldTile.classList.remove("is-held");
+              heldTile=null;
+            }
+          }
         }
-        pinchActive=pinching;
+        cursor.classList.toggle("pinching",pinchActive);
       }else{
         $("hand-cursor").style.left="-40px";
         if(heldTile){heldTile.classList.remove("is-held");heldTile=null;}
         pinchActive=false;
+        pinchStartFrames=0;
+        pinchReleaseFrames=0;
+        smoothedCursorX=null;
+        smoothedCursorY=null;
       }
     }catch(error){console.warn("Hand tracking frame failed:",error);}
   }
@@ -347,7 +408,7 @@ async function stopCamera(){
   if($("start-camera")){$("start-camera").hidden=false;$("start-camera").disabled=false;$("start-camera").textContent="Start camera";}
   if($("stop-camera"))$("stop-camera").hidden=true;
   if($("camera-video"))$("camera-video").style.display="none";
-  heldTile?.classList.remove("is-held");heldTile=null;pinchActive=false;lastVideoTime=-1;
+  heldTile?.classList.remove("is-held");heldTile=null;pinchActive=false;pinchStartFrames=0;pinchReleaseFrames=0;smoothedCursorX=null;smoothedCursorY=null;lastVideoTime=-1;
 }
 function goHome(){
   stopCamera();closeModal("result-modal");closeModal("game-modal");activeActivity=null;
@@ -366,6 +427,7 @@ function bindEvents(){
   $("camera-button").addEventListener("click",toggleCameraPanel);
   $("start-camera").addEventListener("click",startCamera);
   $("stop-camera").addEventListener("click",stopCamera);
+  $("cursor-mode").addEventListener("change",()=>{settings.gestureMode=$("cursor-mode").value;saveSettings();smoothedCursorX=null;smoothedCursorY=null;});
   $("play-again").addEventListener("click",()=>{closeModal("result-modal");if(activeActivity)startActivity(activeActivity);});
   $("back-home").addEventListener("click",goHome);
   $("how-button").addEventListener("click",showInfo);
