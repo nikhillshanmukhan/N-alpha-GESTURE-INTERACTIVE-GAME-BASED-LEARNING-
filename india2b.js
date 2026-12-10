@@ -177,6 +177,8 @@ handTrack.load(modelParams).then(lmodel => {
         isVideo = true;
         const statusNode = document.getElementById("camera-status");
         if (statusNode) statusNode.textContent = "Camera active. Show your hand and use gestures to move the numbers.";
+        const startButton = document.getElementById("trackbutton");
+        if (startButton) startButton.textContent = "Gesture tracking active";
         runDetection();
       } else {
         const statusNode = document.getElementById("camera-status");
