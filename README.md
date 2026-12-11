@@ -21,7 +21,7 @@ Each activity contains five rounds, gives immediate feedback and awards a star f
 
 - **Mouse:** click a number tile, then click the answer area; or drag a tile into the answer area.
 - **Touch:** tap a number tile and then tap the answer area.
-- **Hand gestures (optional):** enable the camera, pinch your thumb and index finger over a number tile to pick it up, then release over the answer area.
+- **Hand gestures (optional):** enable the camera, pinch your thumb and index finger over a number tile to pick it up, then release over the answer area. The hand cursor maps to the game panel, uses smoothing to reduce jitter, and uses palm-relative pinch detection with separate pinch/release thresholds. Choose Precise, Balanced or Fast cursor response in the camera controls.
 
 Gesture play uses MediaPipe Tasks Vision loaded from jsDelivr and a hand-landmarker model hosted by Google. It requires a modern browser, internet access, camera permission and a secure context (HTTPS or localhost). If the camera or model cannot load, mouse and touch controls remain available.
 
